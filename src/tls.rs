@@ -1,4 +1,4 @@
-use rustls::crypto::{aws_lc_rs as provider, CryptoProvider};
+use rustls::crypto::{ring as provider, CryptoProvider};
 use rustls::pki_types::{CertificateDer, PrivateKeyDer};
 use rustls::server::WebPkiClientVerifier;
 use rustls::RootCertStore;
