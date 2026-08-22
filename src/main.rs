@@ -21,28 +21,51 @@ use tokio::net::TcpListener;
 use tokio_rustls::TlsAcceptor;
 
 #[cfg(target_os = "openbsd")]
-use openbsd::{pledge::pledge_promises, unveil};
+use priv_sep::{unveil_no_more, Permissions, Promise, Promises};
 
 #[cfg(target_os = "openbsd")]
 pub fn setup_pledge_and_unveil(server_config: &Config) {
     debug!("openbsd, calling pledge and unveil");
 
-    pledge_promises("stdio rpath dns inet unix unveil")
-        .expect("could not pledge required promises/execpromises");
+    Promises::new([
+        Promise::Stdio,
+        Promise::Rpath,
+        Promise::Dns,
+        Promise::Inet,
+        Promise::Unix,
+        Promise::Unveil,
+    ])
+    .pledge()
+    .expect("could not pledge required promises");
 
-    unveil("/dev/urandom", "r").expect("could not unveil urandom");
-    unveil(server_config.public_root_path(), "rx").expect("could not unveil public docs folder");
-    unveil(server_config.partials_path(), "rx").expect("could not unveil template partials folder");
-    unveil(server_config.errdocs_path(), "rx").expect("could not unveil error docs folder");
-    unveil(server_config.data_path(), "rx").expect("could not unveil data folder");
-    unveil(server_config.tls_client_ca_certificate_pem_filename(), "r")
+    Permissions::READ
+        .unveil("/dev/urandom")
+        .expect("could not unveil urandom");
+
+    let read_execute = Permissions::READ | Permissions::EXECUTE;
+    read_execute
+        .unveil(server_config.public_root_path())
+        .expect("could not unveil public docs folder");
+    read_execute
+        .unveil(server_config.partials_path())
+        .expect("could not unveil template partials folder");
+    read_execute
+        .unveil(server_config.errdocs_path())
+        .expect("could not unveil error docs folder");
+    read_execute
+        .unveil(server_config.data_path())
+        .expect("could not unveil data folder");
+    Permissions::READ
+        .unveil(server_config.tls_client_ca_certificate_pem_filename())
         .expect("could not unveil TLS CA certificate");
-    unveil(server_config.tls_server_certificate_pem_filename(), "r")
+    Permissions::READ
+        .unveil(server_config.tls_server_certificate_pem_filename())
         .expect("could not unveil TLS server certificate");
-    unveil(server_config.tls_server_private_key_pem_filename(), "r")
+    Permissions::READ
+        .unveil(server_config.tls_server_private_key_pem_filename())
         .expect("could not unveil TLS server private key");
 
-    unveil::disable();
+    unveil_no_more().expect("could not lock unveil configuration");
 }
 
 #[cfg(not(target_os = "openbsd"))]
