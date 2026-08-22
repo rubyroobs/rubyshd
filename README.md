@@ -183,7 +183,8 @@ Some additional ports and environment variables are required to build on OpenBSD
 
 ```shell
 doas pkg_add llvm cmake
-export LIBCLANG_PATH=/usr/local/llvm17/lib
+export CMAKE_POLICY_VERSION_MINIMUM=3.5
+export LIBCLANG_PATH=/usr/local/llvm19/lib
 cargo build # or cargo build --release
 ```
 
