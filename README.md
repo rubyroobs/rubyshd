@@ -1,3 +1,7 @@
+# ARCHIVED
+
+`rubyshd` was a really fun experiment and learning experience for me, but I find it is not super usable for how I want to manage my personal website and other self-hosted services. [ruby.sh](https://ruby.sh) is now served with static HTML and `httpd(8)`.
+
 # rubyshd
 
 An experimental TLS server written in Rust trying to be agnostic to both the HTTPS and [Gemini](https://geminiprotocol.net/) protocols, and with lots of love for mutual TLS authentication.
